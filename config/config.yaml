@@ -1,0 +1,184 @@
+current_env: test   # can be 'test' or 'staging'
+
+environments:
+  test:
+    base_url: "https://28a35291-20f3-4615-a9da-b4aab954e904.mock.pstmn.io"
+  staging:
+    base_url: "https://staging.example.com"
+
+user_api:
+
+  create_user:
+    positive:
+      endpoint: "/positive"
+      payload:
+        username: "test"
+        email: "t@x.com"
+        password: "123456"
+      expected:
+        code: 201
+        msg: "success"
+    missing_username:
+      endpoint: "/missingUsername"
+      payload:
+        email: "t@x.com"
+        password: "123456"
+      expected:
+        code: 400
+        error: "Username is required"
+        msg: "Invalid input data"
+    invalid_email:
+      endpoint: "/invalidEmail"
+      payload:
+        username: "test"
+        email: "invalid_email"
+        password: "123456"
+      expected:
+        code: 400
+        error: "Email format is invalid"
+        msg: "Invalid input data"
+    password_too_short:
+      endpoint: "/passwordTooShort"
+      payload:
+        username: "test"
+        email: "t@x.com"
+        password: "123"
+      expected:
+        code: 400
+        error: "Password must be at least 6 characters"
+        msg: "Invalid input data"
+
+  get_user:
+    positive:
+      endpoint: "/positive/1"
+      expected:
+        code: 200
+        msg: "success"
+    non_existent:
+      endpoint: "/nonExistent/999"
+      expected:
+        code: 404
+        msg: "User not found"
+    invalid_id:
+      endpoint: "/invalidId/abc"
+      expected:
+        code: 400
+        msg: "Invalid user ID format"
+    missing_id:
+      endpoint: "/missingId/"
+      expected:
+        code: 400
+        msg: "User ID is required"
+
+  update_user:
+    positive:
+      endpoint: "/updatePositive"
+      payload:
+        username: "maverick"
+        email: "maverick@test.com"
+        password: "newpassword123"
+      expected:
+        code: 200
+        message: "User details updated successfully"
+        updated: true
+
+    missing_username:
+      endpoint: "/updateMissingUsername"
+      payload:
+        email: "magesh@test.com"
+        password: "newpassword123"
+      expected:
+        code: 400
+        error: "Username is required"
+
+    invalid_email:
+      endpoint: "/updateInvalidEmail"
+      payload:
+        username: "maverick"
+        email: "maverick.com"
+        password: "newpassword123"
+      expected:
+        code: 422   # ✅ Updated to match real API response
+        error: "Invalid email format"
+
+    password_too_short:
+      endpoint: "/updatePasswordTooShort"
+      payload:
+        username: "maverick"
+        email: "maverick@test.com"
+        password: "123"
+      expected:
+        code: 400
+        error: "Password must be at least 6 characters long"
+
+  delete_user:
+    positive:
+      endpoint: "/deletePositive"
+      payload:
+        userId: "101"
+      expected:
+        code: 200
+        message: "User deleted successfully"
+        deleted: true
+
+    missing_id:
+      endpoint: "/deleteMissingId"
+      payload: {}
+      expected:
+        code: 400
+        error: "User ID is required to delete a user"
+
+    invalid_id:
+      endpoint: "/deleteInvalidId"
+      payload:
+        userId: "abc"
+      expected:
+        code: 422
+        error: "User ID must be a valid number"
+    user_not_found:
+      endpoint: "/deleteUserNotFound"
+      payload:
+        userId: "9999"
+      expected:
+        code: 404
+        error: "User not found"
+
+  list_users:
+    positive:
+      endpoint: "/list/1"
+      params:
+        page: 1
+        size: 10
+        keyword: "test"
+      expected:
+        code: 200
+        msg: "success"
+        total: 2
+
+    invalid_page:
+      endpoint: "/listEmpty"
+      params:
+        page: "abc"
+        size: 10
+      expected:
+        code: 400
+        msg: "Invalid page number"
+
+    size_exceeds_limit:
+      endpoint: "/"
+      params:
+        page: 1
+        size: 1000
+      expected:
+        code: 400
+        msg: "Page size exceeds maximum limit"
+
+    keyword_too_short:
+      endpoint: "/"
+      params:
+        page: 1
+        size: 10
+        keyword: "t"
+      expected:
+        code: 422
+        msg: "Keyword must be at least 3 characters"
